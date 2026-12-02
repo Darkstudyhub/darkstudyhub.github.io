@@ -405,7 +405,9 @@ footer strong{color:#c2aaff}
 }
 @media(max-width:760px){
  .section{grid-template-columns:1fr}
- .section-head{grid-column:1}
+ .section-head{grid-column:1;order:0}
+ .section > .ebooks-card{order:1}
+ .section > .card:not(.ebooks-card){order:2}
 }
 
 @media(max-width:600px){
@@ -474,7 +476,7 @@ footer strong{color:#c2aaff}
 
   <div class="section-head">
    <h2>Learning Platforms</h2>
-   <span class="available">● 4 PLATFORMS</span>
+   <span class="available">● 5 PLATFORMS</span>
   </div>
 
   <div class="card">
@@ -552,6 +554,23 @@ footer strong{color:#c2aaff}
      <div class="card-bottom">
       <span>Premium Learning Experience</span>
       <button class="launch" onclick="launchPW2Platform()">
+       LAUNCH PLATFORM ↗
+      </button>
+     </div>
+    </div>
+
+    <div class="card ebooks-card" style="margin-top:22px;">
+     <div class="card-top">
+      <div class="nt-icon" style="background:linear-gradient(145deg,#4b8cff,#2345b8);">📚</div>
+      <div class="card-info">
+       <h3>EBOOKS OFFICIAL</h3>
+       <p>Explore your learning platform</p>
+      </div>
+      <div class="tag">CLASS 10</div>
+     </div>
+     <div class="card-bottom">
+      <span>Premium Learning Experience</span>
+      <button class="launch" onclick="launchEbooksPlatform()">
        LAUNCH PLATFORM ↗
       </button>
      </div>
@@ -666,6 +685,16 @@ function launchNextTopper2Platform(){
   const frame = document.getElementById("platformFrame");
   document.querySelector(".viewer-title").textContent = "DARK. | NEXTTOPPER 2";
   frame.src = "https://panthertopperhub.lovable.app/batches";
+  viewer.style.display = "flex";
+  document.body.style.overflow = "hidden";
+}
+
+// Launch Ebooks Official platform
+function launchEbooksPlatform(){
+  const viewer = document.getElementById("platformViewer");
+  const frame = document.getElementById("platformFrame");
+  document.querySelector(".viewer-title").textContent = "DARK. | EBOOKS OFFICIAL";
+  frame.src = "https://ebooksofficial.vercel.app/class/10";
   viewer.style.display = "flex";
   document.body.style.overflow = "hidden";
 }
