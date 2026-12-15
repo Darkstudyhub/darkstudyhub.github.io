@@ -380,6 +380,30 @@ footer strong{color:#c2aaff}
  background:white;
 }
 
+/* Rounded frame for every platform except E-BOOKS */
+.platform-viewer.framed-viewer{
+ background:#030713;
+ align-items:center;
+ justify-content:center;
+ padding:4.4vh 10.5vw;
+}
+.platform-viewer.framed-viewer .viewer-header{display:none}
+.platform-viewer.framed-viewer .platform-frame{
+ flex:none;width:100%;height:100%;min-height:0;border:0;
+ border-radius:24px;background:#fff;box-shadow:0 18px 60px #0008;
+}
+.frame-controls{display:none;position:absolute;z-index:22;top:6.3vh;right:12vw;align-items:center;gap:9px}
+.framed-viewer .frame-controls{display:flex}
+.frame-control{border:0;background:#263440;color:#fff;border-radius:14px;padding:12px 16px;font:600 13px Inter,Arial,sans-serif;cursor:pointer}
+.frame-control.frame-x{width:42px;height:42px;padding:0;border-radius:50%;font-size:21px;font-weight:400}
+@media(max-width:700px){
+ .platform-viewer.framed-viewer{padding:3vh 3vw}
+ .platform-viewer.framed-viewer .platform-frame{border-radius:17px}
+ .frame-controls{top:4vh;right:5vw;gap:6px}
+ .frame-control{padding:10px 12px;font-size:11px}
+ .frame-control.frame-x{width:36px;height:36px}
+}
+
 
 /* Platform cards arranged evenly; original card content and actions retained */
 .section{
@@ -610,6 +634,11 @@ footer strong{color:#c2aaff}
   </button>
  </div>
 
+ <div class="frame-controls">
+  <button class="frame-control" onclick="refreshPlatformFrame()">↻ Refresh</button>
+  <button class="frame-control frame-x" onclick="closePlatform()" aria-label="Close">×</button>
+ </div>
+
  <iframe
   class="platform-frame"
   id="platformFrame"
@@ -661,9 +690,10 @@ function launchPlatform(){
 // Launch PW platform
 function launchPWPlatform(){
   const viewer = document.getElementById("platformViewer");
+  viewer.classList.add("framed-viewer");
   const frame = document.getElementById("platformFrame");
   document.querySelector(".viewer-title").textContent = "DARK. | PW";
-  frame.src = "https://pw-study-koala.ai.studio/";
+  frame.src = "https://www.elitestudypro.xyz/#dashboard/physics-wallah/Physics%20Wallah";
   viewer.style.display = "flex";
   document.body.style.overflow = "hidden";
 }
@@ -671,6 +701,7 @@ function launchPWPlatform(){
 // Launch Nexttopper 2 platform
 function launchNextTopper2Platform(){
   const viewer = document.getElementById("platformViewer");
+  viewer.classList.add("framed-viewer");
   const frame = document.getElementById("platformFrame");
   document.querySelector(".viewer-title").textContent = "DARK. | NEXTTOPPER 2";
   frame.src = "https://panthertopperhub.lovable.app/batches";
@@ -681,6 +712,7 @@ function launchNextTopper2Platform(){
 // Launch Ebooks Official platform
 function launchEbooksPlatform(){
   const viewer = document.getElementById("platformViewer");
+  viewer.classList.remove("framed-viewer");
   const frame = document.getElementById("platformFrame");
   document.querySelector(".viewer-title").textContent = "DARK. | E-BOOKS";
   frame.src = "https://ebooksofficial.vercel.app/class/10";
@@ -691,6 +723,7 @@ function launchEbooksPlatform(){
 // Launch PW 2 platform
 function launchPW2Platform(){
   const viewer = document.getElementById("platformViewer");
+  viewer.classList.add("framed-viewer");
   const frame = document.getElementById("platformFrame");
   document.querySelector(".viewer-title").textContent = "DARK. | PI PRO";
   frame.src = "https://pi-pro.space-z.ai/";
@@ -701,15 +734,22 @@ function launchPW2Platform(){
 // Open platform inside iframe
 function openPlatform(){
 
+  const viewer = document.getElementById("platformViewer");
+  viewer.classList.add("framed-viewer");
   document.querySelector(".viewer-title").textContent = "DARK. | NEXT TOPPERS";
 
- const viewer = document.getElementById("platformViewer");
  const frame = document.getElementById("platformFrame");
 
  frame.src = PLATFORM_URL;
  viewer.style.display = "flex";
 
  document.body.style.overflow = "hidden";
+}
+
+// Refresh the currently open platform without changing its URL.
+function refreshPlatformFrame(){
+ const frame = document.getElementById("platformFrame");
+ if(frame.src){ frame.src = frame.src; }
 }
 
 // Close platform viewer
