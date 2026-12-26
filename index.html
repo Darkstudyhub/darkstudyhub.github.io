@@ -28,6 +28,17 @@ label{display:block;font-size:13px;font-weight:700;margin:0 0 7px}input,select,t
 .field{margin-bottom:14px}.submit{width:100%;padding:14px;border:0;border-radius:10px;background:linear-gradient(90deg,var(--brand),var(--brand2));color:#fff;font-weight:800;font-size:15px;cursor:pointer}
 #notice{display:none;margin-top:14px;padding:12px;border-radius:10px;background:#e8f8ef;color:#17643d;font-size:14px}
 footer{text-align:center;padding:25px;color:var(--muted);font-size:13px;background:#fff}
+
+.admin-page{display:none;min-height:75vh;background:#f4efff;padding:55px 7%}
+.admin-card{max-width:1050px;margin:0 auto;background:#fff;border:1px solid var(--line);border-radius:18px;padding:24px;box-shadow:0 10px 28px #3b176f0a}
+.admin-login{max-width:430px;margin:25px auto}.admin-login h2,.admin-dashboard h2{text-align:center;margin-top:0}
+.admin-page input{margin-bottom:12px}.admin-action{border:0;border-radius:9px;padding:9px 12px;background:var(--brand);color:white;font-weight:700;cursor:pointer}
+.admin-logout{background:#555}.admin-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:20px 0}
+.admin-stat{background:#f5efff;border-radius:12px;padding:15px}.admin-stat strong{display:block;font-size:26px;color:var(--brand)}.admin-stat span{font-size:13px;color:var(--muted)}
+.admin-table-wrap{overflow:auto}#adminTable{width:100%;border-collapse:collapse;min-width:780px}#adminTable th,#adminTable td{text-align:left;padding:11px;border-bottom:1px solid #eee;font-size:13px;vertical-align:top}#adminTable th{background:#faf7ff}
+.admin-table-wrap button{margin:2px}.admin-error{color:#b42318;font-size:13px;min-height:18px}.admin-note{font-size:12px;color:var(--muted);line-height:1.5;margin-top:16px}
+@media(max-width:600px){.admin-stats{grid-template-columns:1fr 1fr}.admin-page{padding:35px 4%}.admin-card{padding:17px}}
+
 @media(max-width:760px){header{padding:15px 5%}nav{gap:8px}nav a{display:none}nav a.admin-link{display:inline-block;font-size:12px;padding:8px 10px}nav a.admin-link{display:inline-block;font-size:12px;padding:7px 9px}.features,.stall-grid{grid-template-columns:1fr}.features{margin-top:20px}.hero{padding-top:55px}.form-grid{grid-template-columns:1fr}}
 </style>
 </head>
@@ -38,7 +49,7 @@ footer{text-align:center;padding:25px;color:var(--muted);font-size:13px;backgrou
     <a href="#stalls" data-i18n="navStalls">स्टॉल देखें</a>
     <a href="#booking" data-i18n="navBooking">बुकिंग करें</a>
     <a href="#contact" data-i18n="navContact">संपर्क</a>
-    <a href="admin.html" data-i18n="adminLink" class="admin-link">Admin Login</a>
+    <a href="#admin" data-i18n="adminLink" class="admin-link" id="adminNavLink">Admin Login</a>
     <button id="languageToggle" type="button">English</button>
   </nav>
 </header>
@@ -80,12 +91,33 @@ footer{text-align:center;padding:25px;color:var(--muted);font-size:13px;backgrou
       <p style="font-size:12px;color:#827b8b;margin:12px 0 0" data-i18n="demoNote">डेमो: यह फॉर्म अभी जानकारी सर्वर पर नहीं भेजता और वास्तविक बुकिंग कन्फर्म नहीं करता।</p>
     </form>
   </section>
+
+  <section class="admin-page" id="adminPage">
+    <div class="admin-card admin-login" id="adminLoginBox">
+      <h2 data-i18n="adminTitle">Admin Login</h2>
+      <p style="text-align:center;color:var(--muted)" data-i18n="adminIntro">Sign in to view booking records.</p>
+      <form id="adminLoginForm">
+        <label for="adminIdInput">Admin ID</label><input id="adminIdInput" required autocomplete="username" placeholder="Enter Admin ID">
+        <label for="adminPassInput">Password</label><input id="adminPassInput" type="password" required autocomplete="current-password" placeholder="Enter Password">
+        <button class="submit" type="submit" data-i18n="adminLoginButton">Login</button>
+        <div class="admin-error" id="adminLoginError"></div>
+      </form>
+      <p class="admin-note" data-i18n="adminSecurityNote">Demo login only. A secure server login is required before publishing publicly.</p>
+    </div>
+    <div class="admin-card admin-dashboard" id="adminDashboard" style="display:none">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><h2 data-i18n="recordsTitle">Booking Records</h2><div><button class="admin-action" id="refreshRecords" type="button" data-i18n="refreshButton">Refresh</button> <button class="admin-action admin-logout" id="adminLogout" type="button" data-i18n="logoutButton">Log Out</button></div></div>
+      <div class="admin-stats"><div class="admin-stat"><strong id="recordTotal">0</strong><span data-i18n="totalRecords">Total Requests</span></div><div class="admin-stat"><strong id="recordPending">0</strong><span data-i18n="pendingRecords">Pending</span></div><div class="admin-stat"><strong id="recordApproved">0</strong><span data-i18n="approvedRecords">Approved</span></div></div>
+      <div class="admin-table-wrap"><table id="adminTable"><thead><tr><th data-i18n="thName">Name</th><th data-i18n="thMobile">Mobile</th><th data-i18n="thStall">Stall</th><th data-i18n="thBusiness">Business</th><th data-i18n="thMessage">Message</th><th data-i18n="thDate">Date</th><th data-i18n="thStatus">Status / Action</th></tr></thead><tbody id="adminRows"></tbody></table></div>
+      <p id="noRecords" style="display:none;text-align:center;color:var(--muted);padding:25px" data-i18n="noRecords">No booking records found in this browser yet.</p>
+      <p class="admin-note" data-i18n="adminStorageNote">Important: This version shows records saved in this same browser only. To collect requests from customers on other devices, a shared online database is needed.</p>
+    </div>
+  </section>
 </main>
 <footer id="contact" data-i18n="footer">📍 मेला स्थल: [यहाँ जगह लिखें] &nbsp; | &nbsp; 📞 संपर्क: [मोबाइल नंबर]<br><br>© 2026 मेला उत्सव — आयोजक द्वारा संचालित</footer>
 <script>
 const translations = {
 hi: {
-brand:"मेला उत्सव",navStalls:"स्टॉल देखें",navBooking:"बुकिंग करें",navContact:"संपर्क",adminLink:"एडमिन लॉगिन",welcome:"आपका स्वागत है",
+brand:"मेला उत्सव",navStalls:"स्टॉल देखें",navBooking:"बुकिंग करें",navContact:"संपर्क",adminLink:"एडमिन लॉगिन",thName:"नाम",thMobile:"मोबाइल",thStall:"स्टॉल",thBusiness:"व्यवसाय",thMessage:"जानकारी",thDate:"तारीख",thStatus:"स्थिति / कार्रवाई",adminTitle:"एडमिन लॉगिन",adminIntro:"बुकिंग रिकॉर्ड देखने के लिए लॉगिन करें।",adminLoginButton:"लॉगिन",adminSecurityNote:"यह केवल डेमो लॉगिन है। सार्वजनिक वेबसाइट के लिए सुरक्षित सर्वर लॉगिन जरूरी है।",recordsTitle:"बुकिंग रिकॉर्ड",refreshButton:"रिफ्रेश",logoutButton:"लॉग आउट",totalRecords:"कुल रिक्वेस्ट",pendingRecords:"लंबित",approvedRecords:"स्वीकृत",noRecords:"अभी इस ब्राउज़र में कोई बुकिंग रिकॉर्ड नहीं मिला।",adminStorageNote:"जरूरी: यह वर्जन केवल इसी ब्राउज़र में सेव रिकॉर्ड दिखाता है। दूसरे डिवाइस से बुकिंग पाने के लिए साझा ऑनलाइन डेटाबेस चाहिए।",welcome:"आपका स्वागत है",
 heroTitle:"अपने सपनों का स्टॉल<br>यहाँ बुक करें!",heroText:"मेले में अपनी दुकान या खाने-पीने का स्टॉल लगाना चाहते हैं? उपलब्ध जगह देखें और बुकिंग के लिए अपनी जानकारी भेजें।",heroButton:"स्टॉल देखना शुरू करें →",
 feature1Title:"अलग-अलग स्टॉल",feature1Text:"खाने, कपड़े, खिलौने और अन्य दुकानों के लिए जगह।",feature2Title:"आसान बुकिंग",feature2Text:"अपनी पसंद का स्टॉल चुनें और फॉर्म भरें।",feature3Title:"सीधा संपर्क",feature3Text:"बुकिंग की जानकारी आयोजक तक पहुँचाने की व्यवस्था आगे जोड़ी जा सकती है।",
 stallsTitle:"उपलब्ध स्टॉल",stallsSubtitle:"अपनी दुकान के हिसाब से जगह चुनें। नीचे दिए गए रेट अभी उदाहरण के लिए हैं।",stall1Title:"स्टॉल 01 — फूड",stall1Text:"खाने-पीने और स्नैक्स की दुकान के लिए।",stall2Title:"स्टॉल 02 — कपड़े",stall2Text:"कपड़े, फैशन और एक्सेसरीज़ की दुकान के लिए।",stall3Title:"स्टॉल 03 — खिलौने",stall3Text:"खिलौने, गेम्स और गिफ्ट आइटम के लिए।",perDay:"/ दिन*",available:"उपलब्ध",bookButton:"बुक करें",priceNote:"*सभी कीमतें केवल डेमो हैं। असली रेट आयोजक तय करेंगे।",
@@ -93,7 +125,7 @@ formTitle:"स्टॉल बुकिंग फॉर्म",formSubtitle:"अ
 namePlaceholder:"पूरा नाम",phonePlaceholder:"10 अंकों का नंबर",businessPlaceholder:"जैसे: चाट, कपड़े, खिलौने",messagePlaceholder:"कोई खास जरूरत या सवाल?",thanks:(name,stall)=>`धन्यवाद ${name}! स्टॉल ${stall} के लिए आपकी डेमो रिक्वेस्ट तैयार है। अभी यह आयोजक को नहीं भेजी गई है।`
 },
 en: {
-brand:"Mela Utsav",navStalls:"View Stalls",navBooking:"Book a Stall",navContact:"Contact",adminLink:"Admin Login",welcome:"WELCOME",
+brand:"Mela Utsav",navStalls:"View Stalls",navBooking:"Book a Stall",navContact:"Contact",adminLink:"Admin Login",thName:"Name",thMobile:"Mobile",thStall:"Stall",thBusiness:"Business",thMessage:"Details",thDate:"Date",thStatus:"Status / Action",adminTitle:"Admin Login",adminIntro:"Sign in to view booking records.",adminLoginButton:"Login",adminSecurityNote:"Demo login only. A secure server login is required before publishing publicly.",recordsTitle:"Booking Records",refreshButton:"Refresh",logoutButton:"Log Out",totalRecords:"Total Requests",pendingRecords:"Pending",approvedRecords:"Approved",noRecords:"No booking records found in this browser yet.",adminStorageNote:"Important: This version shows records saved in this same browser only. To collect requests from customers on other devices, a shared online database is needed.",welcome:"WELCOME",
 heroTitle:"Your Dream Stall<br>Book It Here!",heroText:"Want to set up a shop or food stall at the fair? Explore available spaces and submit your details to request a booking.",heroButton:"Explore Stalls →",
 feature1Title:"Different Stall Options",feature1Text:"Spaces for food, clothing, toys and other shops.",feature2Title:"Easy Booking",feature2Text:"Choose your preferred stall and fill out the form.",feature3Title:"Direct Contact",feature3Text:"Booking details can be connected directly to the organiser in a future update.",
 stallsTitle:"Available Stalls",stallsSubtitle:"Choose a space for your business. The prices below are examples only.",stall1Title:"Stall 01 — Food",stall1Text:"For food, drinks and snacks.",stall2Title:"Stall 02 — Clothing",stall2Text:"For clothing, fashion and accessories.",stall3Title:"Stall 03 — Toys",stall3Text:"For toys, games and gifts.",perDay:"/ day*",available:"Available",bookButton:"Book Now",priceNote:"*All prices are for demonstration only. The organiser will set the actual rates.",
@@ -130,6 +162,40 @@ document.getElementById("bookingForm").addEventListener("submit",function(e){
  notice.textContent=translations[currentLanguage].thanks(booking.name,booking.stall);
  this.reset();
 });
+
+// Admin dashboard (prototype). Credentials are checked in browser code, not securely on a server.
+const DEMO_ADMIN_ID="7231921616", DEMO_ADMIN_PASSWORD="Neetu mausi";
+const adminPage=document.getElementById("adminPage");
+function showAdminPage(){document.querySelector(".hero").style.display="none";document.querySelectorAll("main > section:not(#adminPage)").forEach(x=>x.style.display="none");document.querySelector("footer").style.display="none";adminPage.style.display="block";window.scrollTo(0,0);}
+function showPublicPage(){document.querySelector(".hero").style.display="";document.querySelectorAll("main > section:not(#adminPage)").forEach(x=>x.style.display="");document.querySelector("footer").style.display="";adminPage.style.display="none";}
+function routePage(){if(location.hash==="#admin"){showAdminPage();}else{showPublicPage();}}
+window.addEventListener("hashchange",routePage);
+document.getElementById("adminLoginForm").addEventListener("submit",function(e){
+ e.preventDefault();
+ const id=document.getElementById("adminIdInput").value.trim(),pw=document.getElementById("adminPassInput").value;
+ if(id===DEMO_ADMIN_ID && pw===DEMO_ADMIN_PASSWORD){document.getElementById("adminLoginBox").style.display="none";document.getElementById("adminDashboard").style.display="block";document.getElementById("adminLoginError").textContent="";renderAdminRecords();}
+ else{document.getElementById("adminLoginError").textContent=currentLanguage==="hi"?"गलत ID या Password।":"Incorrect ID or password.";}
+});
+function renderAdminRecords(){
+ const items=JSON.parse(localStorage.getItem("melaBookings")||"[]"),body=document.getElementById("adminRows");body.innerHTML="";
+ document.getElementById("recordTotal").textContent=items.length;
+ document.getElementById("recordPending").textContent=items.filter(x=>x.status==="Pending").length;
+ document.getElementById("recordApproved").textContent=items.filter(x=>x.status==="Approved").length;
+ document.getElementById("noRecords").style.display=items.length?"none":"block";
+ items.forEach(item=>{
+  const tr=document.createElement("tr");
+  [item.name,item.phone,"Stall "+item.stall,item.business,item.message||"—",item.createdAt||"—"].forEach(value=>{const td=document.createElement("td");td.textContent=value||"—";tr.appendChild(td);});
+  const td=document.createElement("td"),status=document.createElement("div");status.textContent=item.status||"Pending";status.style.fontWeight="700";td.appendChild(status);
+  const accept=document.createElement("button");accept.className="admin-action";accept.type="button";accept.textContent=currentLanguage==="hi"?"स्वीकार":"Approve";accept.onclick=()=>updateBookingStatus(item.id,"Approved");
+  const reject=document.createElement("button");reject.className="admin-action admin-logout";reject.type="button";reject.textContent=currentLanguage==="hi"?"रद्द":"Reject";reject.onclick=()=>updateBookingStatus(item.id,"Rejected");
+  td.append(accept,reject);tr.appendChild(td);body.appendChild(tr);
+ });
+}
+function updateBookingStatus(id,status){const items=JSON.parse(localStorage.getItem("melaBookings")||"[]"),item=items.find(x=>x.id===id);if(item){item.status=status;localStorage.setItem("melaBookings",JSON.stringify(items));renderAdminRecords();}}
+document.getElementById("refreshRecords").addEventListener("click",renderAdminRecords);
+document.getElementById("adminLogout").addEventListener("click",()=>{document.getElementById("adminDashboard").style.display="none";document.getElementById("adminLoginBox").style.display="block";document.getElementById("adminLoginForm").reset();});
+routePage();
+
 </script>
 </body>
 </html>
