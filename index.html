@@ -113,7 +113,7 @@ footer{text-align:center;padding:25px;color:var(--muted);font-size:13px;backgrou
         <label for="adminIdInput">Admin ID</label><input id="adminIdInput" required autocomplete="username" placeholder="Enter Admin ID">
         <label for="adminPassInput">Password</label><input id="adminPassInput" type="password" required autocomplete="current-password" placeholder="Enter Password">
         <button class="submit" type="submit" data-i18n="adminLoginButton">Login</button>
-        <div class="admin-error" id="adminLoginError"></div>
+        <div class="admin-error" id="adminLoginError" role="alert"></div><p class="admin-note" id="adminLockNotice" aria-live="polite">5 गलत प्रयासों के बाद 5 मिनट के लिए लॉगिन रोक दिया जाएगा। निष्क्रिय रहने पर 10 मिनट में लॉगआउट होगा।</p>
       </form>
       <p class="admin-note" data-i18n="adminSecurityNote">Demo login only. A secure server login is required before publishing publicly.</p>
     </div>
@@ -241,12 +241,65 @@ function showAdminPage(){document.querySelector(".hero").style.display="none";do
 function showPublicPage(){document.querySelector(".hero").style.display="";document.querySelectorAll("main > section:not(#adminPage)").forEach(x=>x.style.display="");document.querySelector("footer").style.display="";adminPage.style.display="none";}
 function routePage(){if(location.hash==="#admin"){showAdminPage();}else{showPublicPage();}}
 window.addEventListener("hashchange",routePage);
+// Browser-only demo protections. These are NOT real authentication/security:
+ // users can inspect or modify client-side code/storage. Use a server auth service before publishing.
+const ADMIN_MAX_ATTEMPTS=5, ADMIN_LOCK_MS=5*60*1000, ADMIN_IDLE_MS=10*60*1000;
+let adminIdleTimer=null;
+function getAdminLock(){return Number(sessionStorage.getItem("melaAdminLockUntil")||0);}
+function refreshAdminLockMessage(){
+ const remaining=getAdminLock()-Date.now(),el=document.getElementById("adminLoginError");
+ if(remaining>0){
+  const seconds=Math.ceil(remaining/1000);
+  el.textContent=currentLanguage==="hi"?`बहुत बार गलत प्रयास हुए। ${seconds} सेकंड बाद फिर कोशिश करें।`:`Too many failed attempts. Try again in ${seconds} seconds.`;
+  document.getElementById("adminLoginForm").querySelector('button[type="submit"]').disabled=true;
+ }else{
+  sessionStorage.removeItem("melaAdminLockUntil");sessionStorage.removeItem("melaAdminAttempts");
+  document.getElementById("adminLoginForm").querySelector('button[type="submit"]').disabled=false;
+ }
+}
+function adminLogoutNow(){
+ clearTimeout(adminIdleTimer);
+ sessionStorage.removeItem("melaAdminSession");
+ document.getElementById("adminDashboard").style.display="none";
+ document.getElementById("adminLoginBox").style.display="block";
+ document.getElementById("adminLoginForm").reset();
+ document.getElementById("adminLoginError").textContent="";
+}
+function resetAdminIdleTimer(){
+ clearTimeout(adminIdleTimer);
+ adminIdleTimer=setTimeout(()=>{
+  adminLogoutNow();
+  if(location.hash==="#admin") document.getElementById("adminLoginError").textContent=currentLanguage==="hi"?"सुरक्षा के लिए आपको लॉगआउट कर दिया गया है।":"You were logged out for security after inactivity.";
+ },ADMIN_IDLE_MS);
+}
 document.getElementById("adminLoginForm").addEventListener("submit",function(e){
  e.preventDefault();
+ refreshAdminLockMessage();
+ if(getAdminLock()>Date.now()) return;
  const id=document.getElementById("adminIdInput").value.trim(),pw=document.getElementById("adminPassInput").value;
- if(id===DEMO_ADMIN_ID && pw===DEMO_ADMIN_PASSWORD){document.getElementById("adminLoginBox").style.display="none";document.getElementById("adminDashboard").style.display="block";document.getElementById("adminLoginError").textContent="";renderAdminRecords();}
- else{document.getElementById("adminLoginError").textContent=currentLanguage==="hi"?"गलत ID या Password।":"Incorrect ID or password.";}
+ if(id===DEMO_ADMIN_ID && pw===DEMO_ADMIN_PASSWORD){
+  sessionStorage.setItem("melaAdminSession","active");
+  sessionStorage.removeItem("melaAdminAttempts");sessionStorage.removeItem("melaAdminLockUntil");
+  document.getElementById("adminLoginBox").style.display="none";
+  document.getElementById("adminDashboard").style.display="block";
+  document.getElementById("adminLoginError").textContent="";
+  renderAdminRecords();resetAdminIdleTimer();
+ }else{
+  const attempts=Number(sessionStorage.getItem("melaAdminAttempts")||0)+1;
+  sessionStorage.setItem("melaAdminAttempts",String(attempts));
+  if(attempts>=ADMIN_MAX_ATTEMPTS){
+   sessionStorage.setItem("melaAdminLockUntil",String(Date.now()+ADMIN_LOCK_MS));
+   refreshAdminLockMessage();
+  }else{
+   const left=ADMIN_MAX_ATTEMPTS-attempts;
+   document.getElementById("adminLoginError").textContent=currentLanguage==="hi"?`गलत ID या Password। ${left} प्रयास बाकी।`:`Incorrect ID or password. ${left} attempts left.`;
+  }
+ }
 });
+["click","keydown","mousemove","touchstart"].forEach(type=>document.addEventListener(type,()=>{
+ if(sessionStorage.getItem("melaAdminSession")==="active") resetAdminIdleTimer();
+},{passive:true}));
+refreshAdminLockMessage();
 function renderAdminRecords(){
  const items=JSON.parse(localStorage.getItem("melaBookings")||"[]"),body=document.getElementById("adminRows");body.innerHTML="";
  document.getElementById("recordTotal").textContent=items.length;
@@ -286,7 +339,7 @@ function updateBookingStatus(id,status){
  renderAdminRecords();
 }
 document.getElementById("refreshRecords").addEventListener("click",renderAdminRecords);
-document.getElementById("adminLogout").addEventListener("click",()=>{document.getElementById("adminDashboard").style.display="none";document.getElementById("adminLoginBox").style.display="block";document.getElementById("adminLoginForm").reset();});
+document.getElementById("adminLogout").addEventListener("click",adminLogoutNow);
 routePage();
 checkForApprovedBookings();
 
