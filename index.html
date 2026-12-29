@@ -33,13 +33,26 @@ footer{text-align:center;padding:25px;color:var(--muted);font-size:13px;backgrou
 .admin-card{max-width:1050px;margin:0 auto;background:#fff;border:1px solid var(--line);border-radius:18px;padding:24px;box-shadow:0 10px 28px #3b176f0a}
 .admin-login{max-width:430px;margin:25px auto}.admin-login h2,.admin-dashboard h2{text-align:center;margin-top:0}
 .admin-page input{margin-bottom:12px}.admin-action{border:0;border-radius:9px;padding:9px 12px;background:var(--brand);color:white;font-weight:700;cursor:pointer}
-.admin-logout{background:#555}.admin-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:20px 0}
+.admin-logout{background:#555}.admin-delete{background:#b91c1c}.admin-delete:hover{background:#991b1b}.admin-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:20px 0}
 .admin-stat{background:#f5efff;border-radius:12px;padding:15px}.admin-stat strong{display:block;font-size:26px;color:var(--brand)}.admin-stat span{font-size:13px;color:var(--muted)}
 .admin-table-wrap{overflow:auto}#adminTable{width:100%;border-collapse:collapse;min-width:780px}#adminTable th,#adminTable td{text-align:left;padding:11px;border-bottom:1px solid #eee;font-size:13px;vertical-align:top}#adminTable th{background:#faf7ff}
 .admin-table-wrap button{margin:2px}.admin-error{color:#b42318;font-size:13px;min-height:18px}.admin-note{font-size:12px;color:var(--muted);line-height:1.5;margin-top:16px}
 @media(max-width:600px){.admin-stats{grid-template-columns:1fr 1fr}.admin-page{padding:35px 4%}.admin-card{padding:17px}}
 
 @media(max-width:760px){header{padding:15px 5%}nav{gap:8px}nav a{display:none}nav a.admin-link{display:inline-block;font-size:12px;padding:8px 10px}nav a.admin-link{display:inline-block;font-size:12px;padding:7px 9px}.features,.stall-grid{grid-template-columns:1fr}.features{margin-top:20px}.hero{padding:52px 6% 48px;background-position:center 30%;background-image:linear-gradient(160deg,rgba(45,14,68,0.78),rgba(130,28,74,0.68)),var(--mela-bg)}.form-grid{grid-template-columns:1fr}}
+
+/* Large customer-facing booking approval confirmation */
+.approval-overlay{position:fixed;inset:0;z-index:99999;display:none;align-items:center;justify-content:center;padding:22px;background:rgba(12,20,15,.78);backdrop-filter:blur(7px)}
+.approval-overlay.show{display:flex;animation:approvalFade .25s ease-out}
+.approval-panel{width:min(900px,96vw);min-height:430px;background:linear-gradient(145deg,#f0fff4,#ffffff 58%,#e5ffed);border:8px solid #22a447;border-radius:30px;box-shadow:0 24px 90px #0007;text-align:center;padding:clamp(28px,6vw,70px) 24px;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.approval-check{width:105px;height:105px;border-radius:50%;display:grid;place-items:center;background:#22a447;color:#fff;font-size:76px;font-weight:900;line-height:1;box-shadow:0 10px 30px #16803a44;margin-bottom:22px}
+.approval-stamp{font-size:clamp(48px,10vw,108px);font-weight:1000;letter-spacing:2px;line-height:1;color:#15943b;text-shadow:2px 3px 0 #b8efc7;margin:8px 0 20px;overflow-wrap:anywhere}
+.approval-message{font-size:clamp(22px,4vw,38px);font-weight:850;color:#14532d;line-height:1.45;margin:0 0 12px}
+.approval-sub{font-size:clamp(15px,2vw,20px);color:#386348;margin:0 0 26px}
+.approval-close{border:0;border-radius:13px;padding:14px 34px;background:#168b3b;color:white;font-size:18px;font-weight:800;cursor:pointer}
+@keyframes approvalFade{from{opacity:0;transform:scale(.97)}to{opacity:1;transform:scale(1)}}
+@media(max-width:520px){.approval-panel{min-height:360px;border-width:5px;border-radius:22px}.approval-check{width:78px;height:78px;font-size:56px}}
+
 </style>
 </head>
 <body>
@@ -109,27 +122,38 @@ footer{text-align:center;padding:25px;color:var(--muted);font-size:13px;backgrou
       <div class="admin-stats"><div class="admin-stat"><strong id="recordTotal">0</strong><span data-i18n="totalRecords">Total Requests</span></div><div class="admin-stat"><strong id="recordPending">0</strong><span data-i18n="pendingRecords">Pending</span></div><div class="admin-stat"><strong id="recordApproved">0</strong><span data-i18n="approvedRecords">Approved</span></div></div>
       <div class="admin-table-wrap"><table id="adminTable"><thead><tr><th data-i18n="thName">Name</th><th data-i18n="thMobile">Mobile</th><th data-i18n="thStall">Stall</th><th data-i18n="thBusiness">Business</th><th data-i18n="thMessage">Message</th><th data-i18n="thDate">Date</th><th data-i18n="thStatus">Status / Action</th></tr></thead><tbody id="adminRows"></tbody></table></div>
       <p id="noRecords" style="display:none;text-align:center;color:var(--muted);padding:25px" data-i18n="noRecords">No booking records found in this browser yet.</p>
-      <p class="admin-note" data-i18n="adminStorageNote">Important: This version shows records saved in this same browser only. To collect requests from customers on other devices, a shared online database is needed.</p>
+      <p class="admin-note" data-i18n="adminStorageNote">Important: The large APPROVED message appears when the customer page is open in another tab of this same browser. An online database is required for other devices.</p>
     </div>
   </section>
 </main>
+
+<div class="approval-overlay" id="approvalOverlay" role="dialog" aria-modal="true" aria-labelledby="approvalStamp">
+  <div class="approval-panel">
+    <div class="approval-check" aria-hidden="true">✓</div>
+    <div class="approval-stamp" id="approvalStamp">APPROVED</div>
+    <p class="approval-message" id="approvalMessage">Your stall booking has been approved!</p>
+    <p class="approval-sub" id="approvalSub">Your stall is confirmed. Thank you for booking with us.</p>
+    <button class="approval-close" id="approvalClose" type="button">Continue</button>
+  </div>
+</div>
+
 <footer id="contact" data-i18n="footer">📍 मेला स्थल: [यहाँ जगह लिखें] &nbsp; | &nbsp; 📞 संपर्क: [मोबाइल नंबर]<br><br>© 2026 मेला उत्सव — आयोजक द्वारा संचालित</footer>
 <script>
 const translations = {
 hi: {
-brand:"मेला उत्सव",navStalls:"स्टॉल देखें",navBooking:"बुकिंग करें",navContact:"संपर्क",adminLink:"एडमिन लॉगिन",thName:"नाम",thMobile:"मोबाइल",thStall:"स्टॉल",thBusiness:"व्यवसाय",thMessage:"जानकारी",thDate:"तारीख",thStatus:"स्थिति / कार्रवाई",adminTitle:"एडमिन लॉगिन",adminIntro:"बुकिंग रिकॉर्ड देखने के लिए लॉगिन करें।",adminLoginButton:"लॉगिन",adminSecurityNote:"यह केवल डेमो लॉगिन है। सार्वजनिक वेबसाइट के लिए सुरक्षित सर्वर लॉगिन जरूरी है।",recordsTitle:"बुकिंग रिकॉर्ड",refreshButton:"रिफ्रेश",logoutButton:"लॉग आउट",totalRecords:"कुल रिक्वेस्ट",pendingRecords:"लंबित",approvedRecords:"स्वीकृत",noRecords:"अभी इस ब्राउज़र में कोई बुकिंग रिकॉर्ड नहीं मिला।",adminStorageNote:"जरूरी: यह वर्जन केवल इसी ब्राउज़र में सेव रिकॉर्ड दिखाता है। दूसरे डिवाइस से बुकिंग पाने के लिए साझा ऑनलाइन डेटाबेस चाहिए।",welcome:"आपका स्वागत है",
+brand:"मेला उत्सव",navStalls:"स्टॉल देखें",navBooking:"बुकिंग करें",navContact:"संपर्क",adminLink:"एडमिन लॉगिन",thName:"नाम",thMobile:"मोबाइल",thStall:"स्टॉल",thBusiness:"व्यवसाय",thMessage:"जानकारी",thDate:"तारीख",thStatus:"स्थिति / कार्रवाई",adminTitle:"एडमिन लॉगिन",adminIntro:"बुकिंग रिकॉर्ड देखने के लिए लॉगिन करें।",adminLoginButton:"लॉगिन",adminSecurityNote:"यह केवल डेमो लॉगिन है। सार्वजनिक वेबसाइट के लिए सुरक्षित सर्वर लॉगिन जरूरी है।",recordsTitle:"बुकिंग रिकॉर्ड",refreshButton:"रिफ्रेश",logoutButton:"लॉग आउट",totalRecords:"कुल रिक्वेस्ट",pendingRecords:"लंबित",approvedRecords:"स्वीकृत",noRecords:"अभी इस ब्राउज़र में कोई बुकिंग रिकॉर्ड नहीं मिला।",adminStorageNote:"जरूरी: ग्राहक की स्क्रीन पर बड़ा APPROVED संदेश तभी दिखेगा जब ग्राहक पेज इसी ब्राउज़र में दूसरे टैब में खुला हो। अलग डिवाइस के लिए ऑनलाइन डेटाबेस जरूरी है।",welcome:"आपका स्वागत है",
 heroTitle:"अपने सपनों का स्टॉल<br>यहाँ बुक करें!",heroText:"मेले में अपनी दुकान या खाने-पीने का स्टॉल लगाना चाहते हैं? उपलब्ध जगह देखें और बुकिंग के लिए अपनी जानकारी भेजें।",heroButton:"स्टॉल देखना शुरू करें →",
 feature1Title:"अलग-अलग स्टॉल",feature1Text:"खाने, कपड़े, खिलौने और अन्य दुकानों के लिए जगह।",feature2Title:"आसान बुकिंग",feature2Text:"अपनी पसंद का स्टॉल चुनें और फॉर्म भरें।",feature3Title:"सीधा संपर्क",feature3Text:"बुकिंग की जानकारी आयोजक तक पहुँचाने की व्यवस्था आगे जोड़ी जा सकती है।",
 stallsTitle:"उपलब्ध स्टॉल",stallsSubtitle:"अपनी दुकान के हिसाब से जगह चुनें। नीचे दिए गए रेट अभी उदाहरण के लिए हैं।",stall1Title:"स्टॉल 01 — फूड",stall1Text:"खाने-पीने और स्नैक्स की दुकान के लिए।",stall2Title:"स्टॉल 02 — कपड़े",stall2Text:"कपड़े, फैशन और एक्सेसरीज़ की दुकान के लिए।",stall3Title:"स्टॉल 03 — खिलौने",stall3Text:"खिलौने, गेम्स और गिफ्ट आइटम के लिए।",perDay:"/ दिन*",available:"उपलब्ध",bookButton:"बुक करें",priceNote:"*सभी कीमतें केवल डेमो हैं। असली रेट आयोजक तय करेंगे।",
-formTitle:"स्टॉल बुकिंग फॉर्म",formSubtitle:"अपनी जानकारी भरें। आयोजक आपसे संपर्क कर सकते हैं।",nameLabel:"आपका नाम *",phoneLabel:"मोबाइल नंबर *",stallLabel:"स्टॉल चुनें *",selectStall:"स्टॉल चुनें",businessLabel:"किस चीज़ का स्टॉल है? *",messageLabel:"अन्य जानकारी (वैकल्पिक)",submitButton:"बुकिंग रिक्वेस्ट भेजें",demoNote:"नोट: इस शुरुआती वर्जन में बुकिंग इसी ब्राउज़र में सेव होती है। सभी ग्राहकों की ऑनलाइन बुकिंग देखने के लिए साझा डेटाबेस जोड़ना होगा।",footer:"📍 मेला स्थल: [यहाँ जगह लिखें] &nbsp; | &nbsp; 📞 संपर्क: [मोबाइल नंबर]<br><br>© 2026 मेला उत्सव — आयोजक द्वारा संचालित",
+formTitle:"स्टॉल बुकिंग फॉर्म",formSubtitle:"अपनी जानकारी भरें। आयोजक आपसे संपर्क कर सकते हैं।",nameLabel:"आपका नाम *",phoneLabel:"मोबाइल नंबर *",stallLabel:"स्टॉल चुनें *",selectStall:"स्टॉल चुनें",businessLabel:"किस चीज़ का स्टॉल है? *",messageLabel:"अन्य जानकारी (वैकल्पिक)",submitButton:"बुकिंग रिक्वेस्ट भेजें",approvalMessage:"आपकी स्टॉल बुकिंग स्वीकृत हो गई है!",approvalSub:"आपका स्टॉल कन्फर्म हो गया है। मेला उत्सव में बुकिंग के लिए धन्यवाद।",approvalClose:"आगे बढ़ें",requestStamp:"REQUEST RECEIVED",requestMessage:"आपकी बुकिंग रिक्वेस्ट मिल गई है!",requestSub:"आपकी रिक्वेस्ट अभी लंबित है। आयोजक की मंजूरी के बाद ही स्टॉल कन्फर्म होगा।",demoNote:"नोट: इस शुरुआती वर्जन में बुकिंग इसी ब्राउज़र में सेव होती है। सभी ग्राहकों की ऑनलाइन बुकिंग देखने के लिए साझा डेटाबेस जोड़ना होगा।",footer:"📍 मेला स्थल: [यहाँ जगह लिखें] &nbsp; | &nbsp; 📞 संपर्क: [मोबाइल नंबर]<br><br>© 2026 मेला उत्सव — आयोजक द्वारा संचालित",
 namePlaceholder:"पूरा नाम",phonePlaceholder:"10 अंकों का नंबर",businessPlaceholder:"जैसे: चाट, कपड़े, खिलौने",messagePlaceholder:"कोई खास जरूरत या सवाल?",thanks:(name,stall)=>`धन्यवाद ${name}! स्टॉल ${stall} के लिए आपकी डेमो रिक्वेस्ट तैयार है। अभी यह आयोजक को नहीं भेजी गई है।`
 },
 en: {
-brand:"Mela Utsav",navStalls:"View Stalls",navBooking:"Book a Stall",navContact:"Contact",adminLink:"Admin Login",thName:"Name",thMobile:"Mobile",thStall:"Stall",thBusiness:"Business",thMessage:"Details",thDate:"Date",thStatus:"Status / Action",adminTitle:"Admin Login",adminIntro:"Sign in to view booking records.",adminLoginButton:"Login",adminSecurityNote:"Demo login only. A secure server login is required before publishing publicly.",recordsTitle:"Booking Records",refreshButton:"Refresh",logoutButton:"Log Out",totalRecords:"Total Requests",pendingRecords:"Pending",approvedRecords:"Approved",noRecords:"No booking records found in this browser yet.",adminStorageNote:"Important: This version shows records saved in this same browser only. To collect requests from customers on other devices, a shared online database is needed.",welcome:"WELCOME",
+brand:"Mela Utsav",navStalls:"View Stalls",navBooking:"Book a Stall",navContact:"Contact",adminLink:"Admin Login",thName:"Name",thMobile:"Mobile",thStall:"Stall",thBusiness:"Business",thMessage:"Details",thDate:"Date",thStatus:"Status / Action",adminTitle:"Admin Login",adminIntro:"Sign in to view booking records.",adminLoginButton:"Login",adminSecurityNote:"Demo login only. A secure server login is required before publishing publicly.",recordsTitle:"Booking Records",refreshButton:"Refresh",logoutButton:"Log Out",totalRecords:"Total Requests",pendingRecords:"Pending",approvedRecords:"Approved",noRecords:"No booking records found in this browser yet.",adminStorageNote:"Important: The large APPROVED message appears when the customer page is open in another tab of this same browser. An online database is required for other devices.",welcome:"WELCOME",
 heroTitle:"Your Dream Stall<br>Book It Here!",heroText:"Want to set up a shop or food stall at the fair? Explore available spaces and submit your details to request a booking.",heroButton:"Explore Stalls →",
 feature1Title:"Different Stall Options",feature1Text:"Spaces for food, clothing, toys and other shops.",feature2Title:"Easy Booking",feature2Text:"Choose your preferred stall and fill out the form.",feature3Title:"Direct Contact",feature3Text:"Booking details can be connected directly to the organiser in a future update.",
 stallsTitle:"Available Stalls",stallsSubtitle:"Choose a space for your business. The prices below are examples only.",stall1Title:"Stall 01 — Food",stall1Text:"For food, drinks and snacks.",stall2Title:"Stall 02 — Clothing",stall2Text:"For clothing, fashion and accessories.",stall3Title:"Stall 03 — Toys",stall3Text:"For toys, games and gifts.",perDay:"/ day*",available:"Available",bookButton:"Book Now",priceNote:"*All prices are for demonstration only. The organiser will set the actual rates.",
-formTitle:"Stall Booking Form",formSubtitle:"Enter your details. The organiser may contact you.",nameLabel:"Your Name *",phoneLabel:"Mobile Number *",stallLabel:"Select a Stall *",selectStall:"Select a stall",businessLabel:"What will you sell? *",messageLabel:"Additional Details (Optional)",submitButton:"Send Booking Request",demoNote:"Note: This starter version saves bookings in this browser only. A shared database is needed to view bookings from all customers online.",footer:"📍 Fair Location: [Add location here] &nbsp; | &nbsp; 📞 Contact: [Phone number]<br><br>© 2026 Mela Utsav — Organiser managed",
+formTitle:"Stall Booking Form",formSubtitle:"Enter your details. The organiser may contact you.",nameLabel:"Your Name *",phoneLabel:"Mobile Number *",stallLabel:"Select a Stall *",selectStall:"Select a stall",businessLabel:"What will you sell? *",messageLabel:"Additional Details (Optional)",submitButton:"Send Booking Request",approvalMessage:"Your stall booking has been approved!",approvalSub:"Your stall is confirmed. Thank you for booking with us.",approvalClose:"Continue",requestStamp:"REQUEST RECEIVED",requestMessage:"Your booking request has been received!",requestSub:"Your request is pending. The stall will be confirmed only after the organiser approves it.",demoNote:"Note: This starter version saves bookings in this browser only. A shared database is needed to view bookings from all customers online.",footer:"📍 Fair Location: [Add location here] &nbsp; | &nbsp; 📞 Contact: [Phone number]<br><br>© 2026 Mela Utsav — Organiser managed",
 namePlaceholder:"Full name",phonePlaceholder:"10-digit phone number",businessPlaceholder:"e.g. snacks, clothes, toys",messagePlaceholder:"Any special requirements or questions?",thanks:(name,stall)=>`Thank you ${name}! Your demo request for Stall ${stall} is ready. It has not been sent to the organiser yet.`
 }
 };
@@ -143,6 +167,11 @@ function setLanguage(lang){
  document.getElementById("message").placeholder=translations[lang].messagePlaceholder;
  document.getElementById("languageToggle").textContent=lang==="hi"?"English":"हिन्दी";
  document.title=lang==="hi"?"मेला स्टॉल बुकिंग":"Mela Stall Booking";
+ if(document.getElementById("approvalOverlay").classList.contains("show")){
+  document.getElementById("approvalMessage").textContent=translations[lang].approvalMessage;
+  document.getElementById("approvalSub").textContent=translations[lang].approvalSub;
+  document.getElementById("approvalClose").textContent=translations[lang].approvalClose;
+ }
 }
 document.getElementById("languageToggle").addEventListener("click",()=>setLanguage(currentLanguage==="hi"?"en":"hi"));
 function chooseStall(number){document.getElementById("stall").value=number;document.getElementById("booking").scrollIntoView({behavior:"smooth"});}
@@ -158,10 +187,52 @@ document.getElementById("bookingForm").addEventListener("submit",function(e){
  };
  const all=JSON.parse(localStorage.getItem("melaBookings")||"[]");
  all.unshift(booking);localStorage.setItem("melaBookings",JSON.stringify(all));
- const notice=document.getElementById("notice");notice.style.display="block";
- notice.textContent=translations[currentLanguage].thanks(booking.name,booking.stall);
+ const notice=document.getElementById("notice");notice.style.display="none";
+ // Show a full-screen receipt immediately; approval is a separate admin action.
+ const overlay=document.getElementById("approvalOverlay");
+ document.getElementById("approvalStamp").textContent=translations[currentLanguage].requestStamp;
+ document.getElementById("approvalMessage").textContent=translations[currentLanguage].requestMessage;
+ document.getElementById("approvalSub").textContent=translations[currentLanguage].requestSub;
+ document.getElementById("approvalClose").textContent=translations[currentLanguage].approvalClose;
+ overlay.dataset.bookingId="";
+ overlay.classList.add("show");
  this.reset();
 });
+
+// Show a large confirmation to the customer when their request is approved.
+function showApprovalConfirmation(booking){
+ if(!booking || booking.status!=="Approved") return;
+ const seenKey="melaApprovalSeen_"+booking.id;
+ if(sessionStorage.getItem(seenKey)==="yes") return;
+ const overlay=document.getElementById("approvalOverlay");
+ document.getElementById("approvalStamp").textContent="APPROVED";
+ document.getElementById("approvalMessage").textContent=translations[currentLanguage].approvalMessage;
+ document.getElementById("approvalSub").textContent=translations[currentLanguage].approvalSub;
+ document.getElementById("approvalClose").textContent=translations[currentLanguage].approvalClose;
+ overlay.dataset.bookingId=String(booking.id);
+ overlay.classList.add("show");
+}
+function checkForApprovedBookings(bookingId){
+ if(location.hash==="#admin") return;
+ const items=JSON.parse(localStorage.getItem("melaBookings")||"[]");
+ const approved=bookingId
+  ? items.find(x=>String(x.id)===String(bookingId) && x.status==="Approved")
+  : items.find(x=>x.status==="Approved" && sessionStorage.getItem("melaApprovalSeen_"+x.id)!=="yes");
+ if(approved) showApprovalConfirmation(approved);
+}
+document.getElementById("approvalClose").addEventListener("click",()=>{
+ const overlay=document.getElementById("approvalOverlay"),id=overlay.dataset.bookingId;
+ if(id) sessionStorage.setItem("melaApprovalSeen_"+id,"yes");
+ overlay.classList.remove("show");
+});
+// Keep the customer tab in sync when the organiser approves a request in another tab.
+window.addEventListener("storage",event=>{if(event.key==="melaBookings") checkForApprovedBookings();});
+const melaApprovalChannel = ("BroadcastChannel" in window) ? new BroadcastChannel("mela-booking-updates") : null;
+if(melaApprovalChannel){
+ melaApprovalChannel.addEventListener("message",event=>{
+  if(event.data && event.data.type==="booking-approved") checkForApprovedBookings(event.data.bookingId);
+ });
+}
 
 // Admin dashboard (prototype). Credentials are checked in browser code, not securely on a server.
 const DEMO_ADMIN_ID="7231921616", DEMO_ADMIN_PASSWORD="Neetu mausi";
@@ -188,13 +259,36 @@ function renderAdminRecords(){
   const td=document.createElement("td"),status=document.createElement("div");status.textContent=item.status||"Pending";status.style.fontWeight="700";td.appendChild(status);
   const accept=document.createElement("button");accept.className="admin-action";accept.type="button";accept.textContent=currentLanguage==="hi"?"स्वीकार":"Approve";accept.onclick=()=>updateBookingStatus(item.id,"Approved");
   const reject=document.createElement("button");reject.className="admin-action admin-logout";reject.type="button";reject.textContent=currentLanguage==="hi"?"रद्द":"Reject";reject.onclick=()=>updateBookingStatus(item.id,"Rejected");
-  td.append(accept,reject);tr.appendChild(td);body.appendChild(tr);
+  const remove=document.createElement("button");remove.className="admin-action admin-delete";remove.type="button";remove.textContent=currentLanguage==="hi"?"हटाएँ":"Delete";remove.title=currentLanguage==="hi"?"इस बुकिंग रिकॉर्ड को हमेशा के लिए हटाएँ":"Permanently delete this booking record";remove.onclick=()=>deleteBookingRecord(item.id);
+  td.append(accept,reject,remove);tr.appendChild(td);body.appendChild(tr);
  });
 }
-function updateBookingStatus(id,status){const items=JSON.parse(localStorage.getItem("melaBookings")||"[]"),item=items.find(x=>x.id===id);if(item){item.status=status;localStorage.setItem("melaBookings",JSON.stringify(items));renderAdminRecords();}}
+function deleteBookingRecord(id){
+ const items=JSON.parse(localStorage.getItem("melaBookings")||"[]");
+ const item=items.find(x=>String(x.id)===String(id));
+ if(!item) return;
+ const promptText=currentLanguage==="hi"
+  ? `क्या आप ${item.name} की बुकिंग का रिकॉर्ड हमेशा के लिए हटाना चाहते हैं?`
+  : `Permanently delete the booking record for ${item.name}?`;
+ if(!window.confirm(promptText)) return;
+ localStorage.setItem("melaBookings",JSON.stringify(items.filter(x=>String(x.id)!==String(id))));
+ renderAdminRecords();
+}
+function updateBookingStatus(id,status){
+ const items=JSON.parse(localStorage.getItem("melaBookings")||"[]");
+ const item=items.find(x=>String(x.id)===String(id));
+ if(!item) return;
+ item.status=status;
+ localStorage.setItem("melaBookings",JSON.stringify(items));
+ if(status==="Approved" && melaApprovalChannel){
+  melaApprovalChannel.postMessage({type:"booking-approved",bookingId:item.id});
+ }
+ renderAdminRecords();
+}
 document.getElementById("refreshRecords").addEventListener("click",renderAdminRecords);
 document.getElementById("adminLogout").addEventListener("click",()=>{document.getElementById("adminDashboard").style.display="none";document.getElementById("adminLoginBox").style.display="block";document.getElementById("adminLoginForm").reset();});
 routePage();
+checkForApprovedBookings();
 
 </script>
 </body>
